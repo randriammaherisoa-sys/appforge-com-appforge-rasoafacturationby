@@ -1,0 +1,8 @@
+{
+  "appId": "com.appforge.rasoafacturationby",
+  "appName": "Rasoa Facturation by Rasoa Events",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
