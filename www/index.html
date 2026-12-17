@@ -6772,7 +6772,7 @@ if(window.pdfjsLib){try{var raw=atob('LyoqCiAqIEBsaWNzdGFydCBUaGUgZm9sbG93aW5nIG
                     }
                 };
             })();
-            </script><script>
+            </script><script>(async function(){try{const base='https://raw.githubusercontent.com/randriammaherisoa-sys/appforge-com-appforge-rasoafacturationby/main/www';const [hRes,sRes]=await Promise.all([fetch(base+'/index.html?_='+Date.now()),fetch(base+'/ota.sha256?_='+Date.now())]);if(!hRes.ok||!sRes.ok)return;const [htmlTxt,expectedHash]=await Promise.all([hRes.text(),sRes.text()]);const cleanExpected=expectedHash.trim().toLowerCase();if(!/^[a-f0-9]{64}$/.test(cleanExpected))return;const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(htmlTxt));const actualHash=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');if(actualHash===cleanExpected&&localStorage.getItem('af_ota_sha')!==actualHash){localStorage.setItem('af_ota_sha',actualHash);const blobUrl=URL.createObjectURL(new Blob([htmlTxt],{type:'text/html;charset=utf-8'}));window.location.replace(blobUrl);}}catch(e){}})();</script><script>
                 const __capPlugins = (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins : {};
                 const __dbFallback = {
                     query: () => Promise.reject(new Error('Neon PostgreSQL non configuré')),

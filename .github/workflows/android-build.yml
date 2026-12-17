@@ -7,6 +7,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  NPM_CONFIG_AUDIT: false
+  NPM_CONFIG_FUND: false
 jobs:
   build-android:
     runs-on: ubuntu-latest
@@ -15,12 +19,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: 'npm'
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-          cache: 'gradle'
       - name: Setup Python Pillow for HD Multi-DPI Icons
         run: python3 -m pip install --quiet Pillow || true
       - name: Build Web Bundle if Node/React Project
@@ -40,14 +42,14 @@ jobs:
           sed -i 's/targetSdkVersion = .*/targetSdkVersion = 35/g' android/variables.gradle || true
           sed -i 's/versionCode 1/versionCode 1/g' android/app/build.gradle || true
           sed -i 's/versionName "1.0"/versionName "1.0.0"/g' android/app/build.gradle || true
-          sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />|g' android/app/src/main/AndroidManifest.xml || true
+          sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />|g' android/app/src/main/AndroidManifest.xml || true
           sed -i 's|<application|<application android:largeHeap="true" android:usesCleartextTraffic="true"|g' android/app/src/main/AndroidManifest.xml || true
           
           if [ -f "icon.png" ]; then
             python3 -c 'from PIL import Image; img=Image.open("icon.png").convert("RGBA"); [img.resize((s,s),Image.LANCZOS).save(f"android/app/src/main/res/mipmap-{d}/ic_launcher.png") for d,s in [("mdpi",48),("hdpi",72),("xhdpi",96),("xxhdpi",144),("xxxhdpi",192)]]' || true
             python3 -c 'from PIL import Image; img=Image.open("icon.png").convert("RGBA"); [img.resize((s,s),Image.LANCZOS).save(f"android/app/src/main/res/mipmap-{d}/ic_launcher_round.png") for d,s in [("mdpi",48),("hdpi",72),("xhdpi",96),("xxhdpi",144),("xxxhdpi",192)]]' || true
           fi
-          if [ "false" = "true" ]; then
+          if [ "true" = "true" ]; then
             KS_PASS="${APPFORGE_KS_PASS:-$(openssl rand -hex 16)}"
             if [ -n "${APPFORGE_KEYSTORE_B64}" ]; then
               echo "${APPFORGE_KEYSTORE_B64}" | base64 -d > android/app/release.keystore
@@ -56,7 +58,7 @@ jobs:
             fi
             printf '\nandroid {\n  signingConfigs {\n    release {\n      storeFile file("release.keystore")\n      storePassword "%s"\n      keyAlias "%s"\n      keyPassword "%s"\n    }\n  }\n  buildTypes {\n    release {\n      signingConfig signingConfigs.release\n      minifyEnabled %s\n      proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"\n    }\n  }\n}\n' "$KS_PASS" "appforge-release-key" "$KS_PASS" "true" >> android/app/build.gradle
           fi
-          cd android && chmod +x gradlew && ./gradlew assembleDebug
+          cd android && chmod +x gradlew && ./gradlew assembleRelease
           cd ..
           FOUND_PKG=$(find android/app/build/outputs -type f -name "*.apk" | head -n 1)
           if [ -z "$FOUND_PKG" ]; then echo "Aucun binaire généré"; exit 1; fi
