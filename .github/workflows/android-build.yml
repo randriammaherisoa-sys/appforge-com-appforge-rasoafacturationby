@@ -49,8 +49,8 @@ jobs:
           sed -i 's|<application|<application android:largeHeap="true" android:usesCleartextTraffic="true"|g' android/app/src/main/AndroidManifest.xml || true
           
           if [ -f "icon.png" ]; then
-            python3 -c 'from PIL import Image; img=Image.open("icon.png").convert("RGBA"); [img.resize((s,s),Image.LANCZOS).save(f"android/app/src/main/res/mipmap-{d}/ic_launcher.png") for d,s in [("mdpi",48),("hdpi",72),("xhdpi",96),("xxhdpi",144),("xxxhdpi",192)]]' || true
-            python3 -c 'from PIL import Image; img=Image.open("icon.png").convert("RGBA"); [img.resize((s,s),Image.LANCZOS).save(f"android/app/src/main/res/mipmap-{d}/ic_launcher_round.png") for d,s in [("mdpi",48),("hdpi",72),("xhdpi",96),("xxhdpi",144),("xxxhdpi",192)]]' || true
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
+            python3 -c 'from PIL import Image; img=Image.open("icon.png").convert("RGBA"); [img.resize((s,s),Image.LANCZOS).save(f"android/app/src/main/res/mipmap-{d}/ic_launcher.png") for d,s in [("mdpi",48),("hdpi",72),("xhdpi",96),("xxhdpi",144),("xxxhdpi",192)]]; [img.resize((s,s),Image.LANCZOS).save(f"android/app/src/main/res/mipmap-{d}/ic_launcher_round.png") for d,s in [("mdpi",48),("hdpi",72),("xhdpi",96),("xxhdpi",144),("xxxhdpi",192)]]; [img.resize((s,s),Image.LANCZOS).save(f"android/app/src/main/res/mipmap-{d}/ic_launcher_foreground.png") for d,s in [("mdpi",108),("hdpi",162),("xhdpi",216),("xxhdpi",324),("xxxhdpi",432)]]' || true
           fi
           if [ "true" = "true" ]; then
             KS_PASS="${APPFORGE_KS_PASS:-$(openssl rand -hex 16)}"
