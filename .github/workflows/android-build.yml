@@ -57,7 +57,7 @@ jobs:
             if [ -n "${APPFORGE_KEYSTORE_B64}" ]; then
               echo "${APPFORGE_KEYSTORE_B64}" | base64 -d > android/app/release.keystore
             else
-              keytool -genkey -v -keystore android/app/release.keystore -alias "appforge-release-key" -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KS_PASS" -keypass "$KS_PASS" -dname "CN=Rasoa Facturation - By Rasoa Events, O=AppForge, C=MG"
+              keytool -genkey -v -keystore android/app/release.keystore -alias "appforge-release-key" -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KS_PASS" -keypass "$KS_PASS" -dname "CN=Rasoa Facturation By Rasoa Events, O=AppForge, C=MG"
             fi
             printf '\nandroid {\n  signingConfigs {\n    release {\n      storeFile file("release.keystore")\n      storePassword "%s"\n      keyAlias "%s"\n      keyPassword "%s"\n    }\n  }\n  buildTypes {\n    release {\n      signingConfig signingConfigs.release\n      minifyEnabled %s\n      proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"\n    }\n  }\n}\n' "$KS_PASS" "appforge-release-key" "$KS_PASS" "true" >> android/app/build.gradle
           fi
